@@ -10,6 +10,9 @@ CUDA_IMAGE="${CUDA_IMAGE:-paymetv/ml-trainer:cuda-latest}"
 ISSUER_NAME="${ISSUER_NAME:-pmtv-selfsigned-issuer}"
 CERT_MANAGER_VERSION="${CERT_MANAGER_VERSION:-v1.16.3}"
 KEDA_NAMESPACE="${KEDA_NAMESPACE:-keda}"
+ML_HTTPS_LOCAL_PORT="${ML_HTTPS_LOCAL_PORT:-8443}"
+PORT_FORWARD_ADDRESS="${PORT_FORWARD_ADDRESS:-localhost}"
+export PORT_FORWARD_ADDRESS
 
 if [[ ! "${SECRET_NAME}" =~ ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$ ]]; then
   echo "SECRET_NAME must be a valid Kubernetes secret name." >&2
@@ -75,7 +78,11 @@ echo "Deploying Kafka..."
 kubectl get namespace kafka >/dev/null 2>&1 || kubectl create namespace kafka
 ensure_namespace kafka
 kubectl apply -f "${SCRIPT_DIR}/kafka/zookeeper/conf2/kafka-conf2-k3s.yaml"
-bash "${SCRIPT_DIR}/port_forward.sh" start kafka svc/kafka-service :8082 \
+kubectl -n kafka rollout status deployment/zookeeper-1 --timeout=300s
+kubectl -n kafka rollout status deployment/kafka-broker-1 --timeout=300s
+kubectl -n kafka rollout status deployment/kafka-broker-2 --timeout=300s
+kubectl -n kafka rollout status deployment/kafka-monitoring-ui --timeout=300s
+bash "${SCRIPT_DIR}/port_forward.sh" start kafka svc/kafka-ui 8084:8084 \
   "${SCRIPT_DIR}/kafka/zookeeper/conf2/.portforward.pid" kafka
 
 echo "Deploying database..."
@@ -90,13 +97,15 @@ if ! kubectl -n database rollout status deployment/mysql-deployment --timeout=30
   kubectl -n database logs -l app=mysql --all-containers=true --tail=200 || true
   exit 1
 fi
-bash "${SCRIPT_DIR}/port_forward.sh" start database svc/mysql-service :3306 \
+bash "${SCRIPT_DIR}/port_forward.sh" start database svc/mysql-service 3306:3306 \
   "${SCRIPT_DIR}/database/.portforward.pid" database
 
 echo "Deploying streaming..."
 kubectl get namespace streaming >/dev/null 2>&1 || kubectl create namespace streaming
 ensure_namespace streaming
-bash "${SCRIPT_DIR}/port_forward.sh" start streaming svc/streaming-service :3000 \
+kubectl apply -f "${SCRIPT_DIR}/streaming/conf/streaming-k3s.yaml"
+kubectl -n streaming rollout status deployment/lighttpd --timeout=300s
+bash "${SCRIPT_DIR}/port_forward.sh" start streaming svc/lighttpd 3000:80 \
   "${SCRIPT_DIR}/streaming/.portforward.pid" streaming
 
 echo "Deploying Prometheus resources..."
@@ -114,21 +123,29 @@ helm upgrade --install prometheus prometheus-community/kube-prometheus-stack \
 kubectl wait --for=condition=Established --timeout=180s \
   crd/servicemonitors.monitoring.coreos.com
 kubectl apply -f "${SCRIPT_DIR}/prometheus/conf/prometheus-k3s.yaml"
-bash "${SCRIPT_DIR}/port_forward.sh" start monitoring svc/prometheus-service :9090 \
+bash "${SCRIPT_DIR}/port_forward.sh" start monitoring svc/prometheus-kube-prometheus-prometheus 9090:9090 \
   "${SCRIPT_DIR}/prometheus/.portforward.pid" monitoring
+bash "${SCRIPT_DIR}/port_forward.sh" start monitoring svc/prometheus-grafana 3010:80 \
+  "${SCRIPT_DIR}/prometheus/.grafana-portforward.pid" Grafana
+bash "${SCRIPT_DIR}/port_forward.sh" start monitoring svc/prometheus-kube-prometheus-alertmanager 9094:9093 \
+  "${SCRIPT_DIR}/prometheus/.alertmanager-portforward.pid" Alertmanager
 
 echo "Deploying workflow..."
 kubectl get namespace workflow >/dev/null 2>&1 || kubectl create namespace workflow
 ensure_namespace workflow
 kubectl apply -f "${SCRIPT_DIR}/workflow/conf/workflow-k3s.yaml"
-bash "${SCRIPT_DIR}/port_forward.sh" start workflow svc/workflow-service :8088 \
+kubectl -n workflow rollout status deployment/postgres --timeout=300s
+kubectl -n workflow rollout status deployment/temporal --timeout=300s
+kubectl -n workflow rollout status deployment/temporal-ui --timeout=300s
+bash "${SCRIPT_DIR}/port_forward.sh" start workflow svc/temporal-ui 8088:8088 \
   "${SCRIPT_DIR}/workflow/.portforward.pid" workflow
 
 ensure_cert_manager
 
 echo "Deploying PayMeTV application and certificate..."
 sed "s|\${SECRET_NAME}|${SECRET_NAME}|g" "${SCRIPT_DIR}/conf/conf-k3s.yaml" | kubectl apply -f -
-bash "${SCRIPT_DIR}/port_forward.sh" start conf svc/paymetv-app-service :8080 \
+kubectl -n default rollout status deployment/paymetv-app-deployment --timeout=300s
+bash "${SCRIPT_DIR}/port_forward.sh" start default svc/paymetv-app-service 8080:80 \
   "${SCRIPT_DIR}/conf/.portforward.pid" conf
 
 echo "Deploying ML resources..."
@@ -145,7 +162,22 @@ ensure_namespace ml
 ensure_keda
 sed "s|\${ISSUER_NAME}|${ISSUER_NAME}|g" \
   "${SCRIPT_DIR}/keda/conf/keda-k3s.yaml" | kubectl apply -f -
-#bash "${SCRIPT_DIR}/port_forward.sh" start keda svc/paymetv-app-service :8080 \
-#  "${SCRIPT_DIR}/database/.portforward.pid" conf
+bash "${SCRIPT_DIR}/port_forward.sh" start ingress-nginx svc/ingress-nginx-controller \
+  "${ML_HTTPS_LOCAL_PORT}:443" "${SCRIPT_DIR}/keda/.ingress-portforward.pid" "ML HTTPS ingress"
 
 echo "All requested k3s manifests have been applied."
+echo "Local service endpoints:"
+echo "  Kafka UI:       http://localhost:8084"
+echo "  PayMeTV:        http://localhost:8080"
+echo "  Streaming:      http://localhost:3000"
+echo "  MySQL:          localhost:3306 (database client, not HTTP)"
+echo "  Grafana:        http://localhost:3010"
+echo "  Prometheus:     http://localhost:9090"
+echo "  Alertmanager:   http://localhost:9094"
+echo "  Temporal UI:    http://localhost:8088"
+echo "  ML API:         https://paymetv.co.uk:${ML_HTTPS_LOCAL_PORT}/ml"
+echo "  For the ML API, map paymetv.co.uk to 127.0.0.1 in /etc/hosts; its TLS certificate is self-signed."
+echo "Port-forward bind address: ${PORT_FORWARD_ADDRESS}"
+if [[ "${PORT_FORWARD_ADDRESS}" == "0.0.0.0" ]]; then
+  echo "If running in Docker, publish the forwarded container ports to the host."
+fi

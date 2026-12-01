@@ -2,7 +2,7 @@ const { Kafka, logLevel } = require('kafkajs');
 
 const kafka = new Kafka({
   clientId: 'my-producer',
-  brokers: ['127.0.0.1:9093'],
+  brokers: ['127.0.0.1:9094'],
   logLevel: logLevel.DEBUG // ERROR | WARN | INFO | DEBUG | NOTHING
 });
 

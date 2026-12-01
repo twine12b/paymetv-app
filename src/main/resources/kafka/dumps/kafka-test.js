@@ -2,7 +2,7 @@ const { Kafka } = require('kafkajs');
 
 const kafka = new Kafka({
   clientId: 'kafka-test-client',
-  brokers: ['127.0.0.1:9093'], // your Kafka address
+  brokers: ['127.0.0.1:9094'], // your Kafka address
 });
 
 const topic = 'test-topic';
@@ -21,7 +21,7 @@ async function run() {
   await producer.send({
     topic,
     messages: [
-      { value: 'Hello from Kafka on 9093 🚀' }
+      { value: 'Hello from Kafka on 9094 🚀' }
     ],
   });
 

@@ -129,21 +129,21 @@ echo -e "${GREEN}✓ ML trainer app started${NC}"
 echo "  ✓ ML scripts API - https://paymetv.co.uk/ml"
 echo ""
 
-## Must start after database and workflow
-## Step 7: Starting Paymetv app
-#echo -e "${YELLOW}Step 1: Starting Paymetv app...${NC}"
-#echo -e "${YELLOW}Setting namespace to default...${NC}"
-#kubectl config set-context --current --namespace=default
-#echo -e "${GREEN}✓ Namespace set...${NC}"
-#
-#echo -e "${YELLOW}Deploying Paymetv app...${NC}"
-#kubectl config set-context --current --namespace=default
-#pushd "$app_dir" > /dev/null
-#./setup_cert_manager.sh ${ENVIRONMENT}
-#popd > /dev/null
-#echo -e "${GREEN}✓ Paymetv app started${NC}"
-#echo ""
-#
+# Must start after database and workflow
+# Step 7: Starting Paymetv app
+echo -e "${YELLOW}Step 1: Starting Paymetv app...${NC}"
+echo -e "${YELLOW}Setting namespace to default...${NC}"
+kubectl config set-context --current --namespace=default
+echo -e "${GREEN}✓ Namespace set...${NC}"
+
+echo -e "${YELLOW}Deploying Paymetv app...${NC}"
+kubectl config set-context --current --namespace=default
+pushd "$app_dir" > /dev/null
+./setup_cert_manager.sh ${ENVIRONMENT}
+popd > /dev/null
+echo -e "${GREEN}✓ Paymetv app started${NC}"
+echo ""
+
 ## Step 8: Starting ML trainer app
 #echo -e "${YELLOW}Step 7: Starting ML trainer app...${NC}"
 #pushd "$ml_dir" > /dev/null
@@ -174,7 +174,7 @@ echo "  ✓ Streaming Application - http://localhost:3000"
 echo "  ✓ Database Application - http://localhost:3306"
 echo "  ✓ Monitoring Application Grafana - http://localhost:3010"
 echo "  ✓ Monitoring Application Prometheus - http://localhost:9090"
-echo "  ✓ Monitoring Application Alertmanager - http://localhost:9093"
+echo "  ✓ Monitoring Application Alertmanager - http://localhost:9094"
 echo "  ✓ Workflow Application Temporal UI - http://localhost:8088"
 echo "  ✓ ML Scripts API - https://paymetv.co.uk/ml"
 echo ""

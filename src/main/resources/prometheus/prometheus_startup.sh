@@ -8,7 +8,7 @@ conf_dir="./conf"
 #teardown port forwards
 #kill $(lsof -t -i:9090) 2>/dev/null || true
 #kill $(lsof -t -i:3000) 2>/dev/null || true
-#kill $(lsof -t -i:9093) 2>/dev/null || true
+#kill $(lsof -t -i:9094) 2>/dev/null || true
 #kill $(lsof -t -i:8000) 2>/dev/null || true
 
 echo -e "${BLUE}=========================================${NC}"
@@ -47,7 +47,7 @@ kubectl port-forward -n monitoring svc/prometheus-operated 9090:9090 > /dev/null
 # port forward Grafana services
 kubectl port-forward -n monitoring svc/prometheus-grafana 3010:80 > /dev/null 2>&1 &
 # port forward Alertmanager services
-kubectl port-forward -n monitoring svc/alertmanager-operated 9093:9093 > /dev/null 2>&1 &
+kubectl port-forward -n monitoring svc/alertmanager-operated 9094:9093 > /dev/null 2>&1 &
 # port forward FastAPI services
 kubectl port-forward -n monitoring svc/fastapi-app 8000:8000 > /dev/null 2>&1 &
 # port forward PayMeTV services

@@ -6,8 +6,7 @@ metadata:
   labels:
     app: lighttpd
 spec:
-  type: LoadBalancer
-  loadBalancerIP: "paymetv.co.uk"  # Add your desired static IP here
+  type: ClusterIP
   selector:
     app: lighttpd
   ports:

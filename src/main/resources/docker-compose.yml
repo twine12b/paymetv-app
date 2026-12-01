@@ -2,13 +2,23 @@ services:
   localemu:
     build:
       context: ..
-      dockerfile: aws-emulator/Dockerfile
+      dockerfile: resources/Dockerfile
     image: paymetv/localemu:local
     container_name: localemu
     ports:
       - "4566:4566"
       - "4510-4559:4510-4559"
+      - "127.0.0.1:8084:8084"
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3306:3306"
+      - "127.0.0.1:3010:3010"
+      - "127.0.0.1:9090:9090"
+      - "127.0.0.1:9094:9093"
+      - "127.0.0.1:8088:8088"
+      - "127.0.0.1:8443:8443"
     environment:
+      PORT_FORWARD_ADDRESS: "0.0.0.0"
       PERSISTENCE: "1"
       EKS_K8S_PROVIDER: k3d
       DOCKER_HOST: unix:///var/run/docker.sock

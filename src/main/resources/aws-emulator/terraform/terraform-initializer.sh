@@ -80,10 +80,15 @@ fi
 terraform plan -out=tfplan
 terraform apply -auto-approve tfplan
 
-# Fetch a host-usable kubeconfig from LocalEmu after creating or adopting the cluster.
+# Use k3d's kubeconfig inside LocalEmu so the API endpoint resolves through the
+# Docker host; when run from the host, use LocalEmu's host-usable kubeconfig.
 export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/localemu-paymetv-eks}"
 mkdir -p "$(dirname "$KUBECONFIG")"
-curl -fsS "${LOCAL_EMU_ENDPOINT}/_localemu_eks/paymetv-eks/kubeconfig" -o "$KUBECONFIG"
+if command -v localemu-kubeconfig >/dev/null 2>&1; then
+  localemu-kubeconfig paymetv-eks
+else
+  curl -fsS "${LOCAL_EMU_ENDPOINT}/_localemu_eks/paymetv-eks/kubeconfig" -o "$KUBECONFIG"
+fi
 
 attempt=0
 until kubectl get namespaces >/dev/null 2>&1; do

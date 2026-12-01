@@ -12,12 +12,12 @@ import org.springframework.stereotype.Service;
 /**
  * Kafka service that replicates the functionality of pmtv-test.js.
  * <p></p>
- * This service connects to Kafka broker at 127.0.0.1:9093 and:
+ * This service connects to Kafka broker at 127.0.0.1:9094 and:
  * - Sends 500 messages sequentially with counter and timestamp
  * - Consumes messages from pmtv-test-topic
  * - Logs progress every 100 messages
  * Configuration is managed through application.properties:
- * - spring.kafka.bootstrap-servers=127.0.0.1:9093
+ * - spring.kafka.bootstrap-servers=127.0.0.1:9094
  * - spring.kafka.consumer.group-id=pmtv-test-group
  * - spring.kafka.consumer.auto-offset-reset=earliest
  *
@@ -35,7 +35,7 @@ public class PmtvKafkaService {
 //
 //    private final KafkaTemplate<String, String> kafkaTemplate;
 //
-//    @Value("${spring.kafka.bootstrap-servers:127.0.0.1:9093}")
+//    @Value("${spring.kafka.bootstrap-servers:127.0.0.1:9094}")
 //    private String bootstrapServers;
 //
 //    /**

@@ -88,7 +88,7 @@ metadata:
   labels:
     app: lighttpd
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: lighttpd
   ports:

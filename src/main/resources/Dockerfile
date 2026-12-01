@@ -47,10 +47,23 @@ RUN set -eu; \
     helm version --short
 
 COPY --from=terraform /bin/terraform /usr/local/bin/terraform
-COPY aws-emulator/terraform/*.tf /home/terraform/
-COPY aws-emulator/terraform/.terraform.lock.hcl /home/terraform/.terraform.lock.hcl
-COPY aws-emulator/terraform/terraform-initializer.sh /home/terraform/terraform-initializer.sh
-COPY aws-emulator/localemu-kubeconfig /usr/local/bin/localemu-kubeconfig
+COPY resources/aws-emulator/terraform/*.tf /home/terraform/
+COPY resources/aws-emulator/terraform/.terraform.lock.hcl /home/terraform/.terraform.lock.hcl
+COPY resources/aws-emulator/terraform/terraform-initializer.sh /home/terraform/terraform-initializer.sh
+COPY resources/aws-emulator/localemu-kubeconfig /usr/local/bin/localemu-kubeconfig
+
+COPY resources/default_ml_structure /home/terraform/resources/default_ml_structure
+COPY resources/database /home/terraform/resources/database
+COPY resources/conf /home/terraform/resources/conf
+COPY resources/kafka /home/terraform/resources/kafka
+COPY resources/keda /home/terraform/resources/keda
+COPY resources/ml /home/terraform/resources/ml
+COPY resources/prometheus /home/terraform/resources/prometheus
+COPY resources/streaming /home/terraform/resources/streaming
+COPY resources/workflow /home/terraform/resources/workflow
+COPY resources/deploy-k3s-prod.sh /home/terraform/resources/deploy-k3s-prod.sh
+COPY resources/port_forward.sh /home/terraform/resources/port_forward.sh
+
 
 RUN chmod 0755 /usr/local/bin/localemu-kubeconfig \
     && mkdir -p /root/.kube /manifests
