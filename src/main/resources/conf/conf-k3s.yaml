@@ -71,7 +71,7 @@ spec:
             - name: SPRING_DATASOURCE_PASSWORD
               value: Ch1ldren
             - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
-              value: kafka-broker-1.kafka.svc.cluster.local:9092,kafka-broker-2.kafka.svc.cluster.local:9093
+              value: kafka-broker-1.kafka.svc.cluster.local:9092,kafka-broker-2.kafka.svc.cluster.local:9094
             - name: SPRING_KAFKA_CONSUMER_GROUP_ID
               value: pmtv-test-group
             - name: SPRING_KAFKA_CLIENT_ID

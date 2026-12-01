@@ -87,7 +87,7 @@ metadata:
 spec:
   scaleTargetRef:
     name: lighttpd
-  minReplicaCount: 0
+  minReplicaCount: 1
   maxReplicaCount: 3
   cooldownPeriod: 300
   triggers:

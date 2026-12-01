@@ -78,7 +78,7 @@ spec:
             
             # FIXED: Kafka configuration (use Kubernetes service name)
             - name: SPRING_KAFKA_BOOTSTRAP_SERVERS
-              value: "kafka-broker-1.kafka.svc.cluster.local:9092,kafka-broker-2.kafka.svc.cluster.local:9093"
+              value: "kafka-broker-1.kafka.svc.cluster.local:9092,kafka-broker-2.kafka.svc.cluster.local:9094"
             
             # FIXED: MySQL configuration (use Kubernetes service name)
             - name: SPRING_DATASOURCE_URL

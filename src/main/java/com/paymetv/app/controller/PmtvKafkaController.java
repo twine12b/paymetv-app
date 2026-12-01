@@ -35,7 +35,7 @@ public class PmtvKafkaController {
 //     *
 //     * This endpoint replicates the functionality of pmtv-test.js by sending
 //     * 500 sequential messages with counter and timestamp to Kafka broker at
-//     * 127.0.0.1:9093.
+//     * 127.0.0.1:9094.
 //     *
 //     * @return Response with status and message count
 //     */

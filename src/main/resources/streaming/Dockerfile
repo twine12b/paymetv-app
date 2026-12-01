@@ -46,7 +46,7 @@ EXPOSE 80
 
 # Health check to ensure lighttpd is responding
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget --quiet --tries=1 --spider http://localhost:8081/ || exit 1
+    CMD wget --quiet --tries=1 --spider http://localhost:80/ || exit 1
 
 # Run lighttpd in foreground mode
 CMD ["lighttpd", "-D", "-f", "/etc/lighttpd/lighttpd.conf"]

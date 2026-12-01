@@ -34,4 +34,9 @@ export KUBECONFIG="$HOME/.kube/localemu-paymetv-eks"
 kubectl get nodes
 ```
 
+```shell
+terraform plan -destroy -out=destroy.tfplan
+terraform apply "destroy.tfplan"
+```
+
 Put additional YAML files in `manifests/` and apply them from the Mac with `kubectl apply -f manifests/`.

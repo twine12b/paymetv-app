@@ -53,10 +53,17 @@ case "${action}" in
 
     stop_forward "${pid_file}" "${label} port-forward"
     mkdir -p "$(dirname "${pid_file}")"
-    kubectl port-forward -n "${namespace}" "${service}" "${port_mapping}" \
+    kubectl port-forward --address "${PORT_FORWARD_ADDRESS:-localhost}" \
+      -n "${namespace}" "${service}" "${port_mapping}" \
       >/dev/null 2>&1 &
     port_forward_pid=$!
     echo "${port_forward_pid}" > "${pid_file}"
+    sleep 1
+    if ! kill -0 "${port_forward_pid}" 2>/dev/null; then
+      rm -f "${pid_file}"
+      echo "Failed to start ${label} port-forward; verify the service and local port." >&2
+      exit 1
+    fi
     echo "Started ${label} port-forward (PID: ${port_forward_pid})"
     ;;
   *)
