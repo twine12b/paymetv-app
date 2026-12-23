@@ -65,6 +65,20 @@ CHECKSUM_KEY="${IMAGE_FLAVOR}" sh "${ROOT_DIR}/scripts/commons/checksum.sh" \
            kubectl -n "$5" rollout restart deployment/ml-trainer' \
   bash "${IMAGE_FLAVOR}" "${BUILD_VERSION}" "${SCRIPT_DIR}" "${DEPLOYMENT_MANIFEST}" "${NAMESPACE}"
 
+if [[ "${LOCALEMU_IMPORT_IMAGES:-false}" == "true" ]]; then
+  DEPLOYED_IMAGE="$(kubectl -n "${NAMESPACE}" get deployment ml-trainer \
+    -o jsonpath='{.spec.template.spec.containers[0].image}')"
+  NODE_CONTAINER="$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}')"
+  if ! docker image inspect "${DEPLOYED_IMAGE}" >/dev/null 2>&1; then
+    echo "The deployed ML image ${DEPLOYED_IMAGE} is not available in the local Docker image store." >&2
+    exit 1
+  fi
+  if ! docker exec "${NODE_CONTAINER}" ctr -n k8s.io images ls -q | grep -Fxq "${DEPLOYED_IMAGE}"; then
+    echo -e "${YELLOW}Importing ${DEPLOYED_IMAGE} into LocalEmu...${NC}"
+    docker save "${DEPLOYED_IMAGE}" | docker exec -i "${NODE_CONTAINER}" ctr -n k8s.io images import -
+  fi
+fi
+
 kubectl -n "${NAMESPACE}" apply -f "${KUBERNETES_DIR}/service.yaml"
 kubectl -n "${NAMESPACE}" apply -f "${KUBERNETES_DIR}/network-policy.yaml"
 

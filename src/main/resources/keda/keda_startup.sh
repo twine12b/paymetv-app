@@ -34,17 +34,22 @@ helm repo add kedacore https://kedacore.github.io/charts --force-update
 helm repo update kedacore
 helm repo add metrics-server https://kubernetes-sigs.github.io/metrics-server/ --force-update
 helm repo update metrics-server
-if [[ "${ENVIRONMENT}" == "local" ]]; then
-  # Local Docker Desktop/Kind kubelet certificates may not include the node IP.
-  # This skips kubelet cert verification for local development only.
-  helm upgrade --install metrics-server metrics-server/metrics-server \
-    --namespace kube-system \
-    --set-string 'args[0]=--kubelet-insecure-tls' \
-    --wait --timeout 5m
+if kubectl -n kube-system get deployment metrics-server >/dev/null 2>&1; then
+  echo -e "${GREEN}✓ Reusing the existing metrics-server deployment${NC}"
+  kubectl -n kube-system rollout status deployment/metrics-server --timeout=120s
 else
-  helm upgrade --install metrics-server metrics-server/metrics-server \
-    --namespace kube-system \
-    --wait --timeout 5m
+  if [[ "${ENVIRONMENT}" == "local" ]]; then
+    # Local Docker Desktop/Kind kubelet certificates may not include the node IP.
+    # This skips kubelet cert verification for local development only.
+    helm upgrade --install metrics-server metrics-server/metrics-server \
+      --namespace kube-system \
+      --set-string 'args[0]=--kubelet-insecure-tls' \
+      --wait --timeout=5m
+  else
+    helm upgrade --install metrics-server metrics-server/metrics-server \
+      --namespace kube-system \
+      --wait --timeout=5m
+  fi
 fi
 kubectl wait --for=condition=Available apiservice/v1beta1.metrics.k8s.io --timeout=120s
 helm upgrade --install keda kedacore/keda \

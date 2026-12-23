@@ -120,14 +120,17 @@ popd > /dev/null
 echo -e "${GREEN}✓ Paymetv app started${NC}"
 echo ""
 
-# Step 8: Starting ML trainer app
-echo -e "${YELLOW}Step 7: Starting ML trainer app...${NC}"
-pushd "$ml_dir" > /dev/null
-./ml_startup.sh "${ENVIRONMENT}"
-popd > /dev/null
-echo -e "${GREEN}✓ ML trainer app started${NC}"
-echo "  ✓ ML scripts API - https://paymetv.co.uk/ml"
-echo ""
+# The LocalEmu wrapper skips ML because its image is built locally and is not
+# available from the cluster registry without an image import or registry push.
+if [[ "${PAYMETV_SKIP_ML:-false}" != "true" ]]; then
+  echo -e "${YELLOW}Step 7: Starting ML trainer app...${NC}"
+  pushd "$ml_dir" > /dev/null
+  ./ml_startup.sh "${ENVIRONMENT}"
+  popd > /dev/null
+  echo -e "${GREEN}✓ ML trainer app started${NC}"
+  echo "  ✓ ML scripts API - https://paymetv.co.uk/ml"
+  echo ""
+fi
 
 # Must start after database and workflow
 # Step 7: Starting Paymetv app
@@ -155,11 +158,13 @@ echo ""
 
 # KEDA must start after the ML namespace/service exist and after the app startup
 # has installed the environment's ClusterIssuer.
-echo -e "${YELLOW}Starting KEDA autoscaling...${NC}"
-pushd "$keda_dir" > /dev/null
-./keda_startup.sh "${ENVIRONMENT}"
-popd > /dev/null
-echo -e "${GREEN}✓ KEDA autoscaling started${NC}"
+if [[ "${PAYMETV_SKIP_KEDA:-false}" != "true" ]]; then
+  echo -e "${YELLOW}Starting KEDA autoscaling...${NC}"
+  pushd "$keda_dir" > /dev/null
+  ./keda_startup.sh "${ENVIRONMENT}"
+  popd > /dev/null
+  echo -e "${GREEN}✓ KEDA autoscaling started${NC}"
+fi
 
 
 # Final Summary
@@ -176,7 +181,9 @@ echo "  ✓ Monitoring Application Grafana - http://localhost:3010"
 echo "  ✓ Monitoring Application Prometheus - http://localhost:9090"
 echo "  ✓ Monitoring Application Alertmanager - http://localhost:9094"
 echo "  ✓ Workflow Application Temporal UI - http://localhost:8088"
-echo "  ✓ ML Scripts API - https://paymetv.co.uk/ml"
+if [[ "${PAYMETV_SKIP_ML:-false}" != "true" ]]; then
+  echo "  ✓ ML Scripts API - https://paymetv.co.uk/ml"
+fi
 echo ""
 echo -e "$RED Note: It may take a few minutes for all applications to be ready.${NC}"
 echo ""

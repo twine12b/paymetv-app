@@ -80,7 +80,7 @@ echo ""
 
 # Port forward to the database - this is only required for local development
 echo -e "${YELLOW}Step 5: Port-forwarding to the database...${NC}"
-bash "${SCRIPT_DIR}/../port_forward.sh" start database svc/mysql :3306 \
+bash "${SCRIPT_DIR}/../port_forward.sh" start database svc/mysql-service :3306 \
   "${PORT_FORWARD_PID_FILE}" database
 echo -e "${GREEN}✓ Database port-forwarded${NC}"
 echo ""

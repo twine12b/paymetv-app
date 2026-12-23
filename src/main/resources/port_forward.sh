@@ -53,10 +53,11 @@ case "${action}" in
 
     stop_forward "${pid_file}" "${label} port-forward"
     mkdir -p "$(dirname "${pid_file}")"
-    kubectl port-forward --address "${PORT_FORWARD_ADDRESS:-localhost}" \
+    nohup kubectl port-forward --address "${PORT_FORWARD_ADDRESS:-localhost}" \
       -n "${namespace}" "${service}" "${port_mapping}" \
-      >/dev/null 2>&1 &
+      >/dev/null 2>&1 </dev/null &
     port_forward_pid=$!
+    disown "${port_forward_pid}" 2>/dev/null || true
     echo "${port_forward_pid}" > "${pid_file}"
     sleep 1
     if ! kill -0 "${port_forward_pid}" 2>/dev/null; then
