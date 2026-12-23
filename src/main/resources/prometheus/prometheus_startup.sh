@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 ROOT_DIR="../../../.."
 source "${ROOT_DIR}/scripts/commons/util.sh"
